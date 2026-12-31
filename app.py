@@ -71,7 +71,7 @@ def home():
         products = [p for p in products if q in p['name'].lower() or q in p['description'].lower()]
     if category:
         products = [p for p in products if p['category'] == category]
-    categories = sorted({p['category'] for p in load_products()[0]})
+    categories = sorted({p['category'] for p in products})
     return render_template('index.html', products=products[:120], categories=categories, error=error, q=request.args.get('q',''), selected=category)
 
 
