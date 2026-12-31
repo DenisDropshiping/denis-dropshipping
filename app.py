@@ -5,6 +5,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'change-this-before-launch')
 DB = os.environ.get('DATABASE_PATH', 'store.db')
 FEED_URL = os.environ.get('FEED_URL', '').strip()
+print("FEED_URL задана:", bool(FEED_URL))
 
 
 def db():
