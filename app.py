@@ -36,7 +36,7 @@ def load_products():
     try:
         req = urllib.request.Request(FEED_URL, headers={'User-Agent': 'DenisDropshipping/1.0'})
         with urllib.request.urlopen(req, timeout=25) as response:
-            raw = response.read(25 * 1024 * 1024)
+            raw = response.read()
         root = ET.fromstring(raw)
         offers = root.findall('.//offer')
         products = []
