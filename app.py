@@ -34,31 +34,59 @@ def load_products():
     if not FEED_URL:
         return [], 'Посилання на XML-фід ще не додано.'
     try:
-        req = urllib.request.Request(FEED_URL, headers={'User-Agent': 'DenisDropshipping/1.0'})
-        with urllib.request.urlopen(req, timeout=25) as response:
-            raw = response.read(25 * 1024 * 1024)
-            print("XML bytes downloaded:", len(raw))
-        root = ET.fromstring(raw)
-        offers = root.findall('.//offer')
+        req = urllib.request.Request(
+            FEED_URL,
+            headers={'User-Agent': 'DenisDropshipping/1.0'}
+        )
         products = []
-        for i, offer in enumerate(offers):
-            name = child_text(offer, ['name_ua', 'name', 'title']) or offer.get('name', '')
-            if not name:
-                continue
-            price_text = child_text(offer, ['price'])
-            try:
-                price = float(re.sub(r'[^0-9.,]', '', price_text).replace(',', '.'))
-            except ValueError:
-                price = 0
-            pictures = [x.text.strip() for x in offer.findall('picture') if x.text]
-            picture = pictures[0] if pictures else ''
-            products.append({
-                'id': offer.get('id', str(i)), 'name': name, 'price': price,
-                'category': child_text(offer, ['categoryId', 'category']) or 'Інші товари',
-                'description': child_text(offer, ['description']),
-                'picture': picture, 'available': offer.get('available', 'true') != 'false'
-            })
+
+        with urllib.request.urlopen(req, timeout=90) as response:
+            for _, offer in ET.iterparse(response, events=('end',)):
+                tag = offer.tag.split('}')[-1]
+
+                if tag != 'offer':
+                    continue
+
+                def get_text(names):
+                    for child in offer:
+                        if child.tag.split('}')[-1] in names and child.text:
+                            return child.text.strip()
+                    return ''
+
+                name = get_text(['name_ua', 'name', 'title'])
+                if not name:
+                    name = offer.get('name', '')
+
+                if name:
+                    price_text = get_text(['price'])
+                    try:
+                        price = float(
+                            re.sub(r'[^0-9.,]', '', price_text).replace(',', '.')
+                        )
+                    except ValueError:
+                        price = 0
+
+                    pictures = [
+                        child.text.strip()
+                        for child in offer
+                        if child.tag.split('}')[-1] == 'picture' and child.text
+                    ]
+
+                    products.append({
+                        'id': offer.get('id', str(len(products))),
+                        'name': name,
+                        'price': price,
+                        'category': get_text(['categoryId', 'category']) or 'Інші товари',
+                        'description': get_text(['description']),
+                        'picture': pictures[0] if pictures else '',
+                        'available': offer.get('available', 'true') != 'false'
+                    })
+
+                offer.clear()
+
+        print("XML products loaded:", len(products))
         return products, None
+
     except Exception as exc:
         print("XML error:", repr(exc))
         return [], 'Не вдалося завантажити XML-фід. Перевірте посилання та доступність фіда.'
