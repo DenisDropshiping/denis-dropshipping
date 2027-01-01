@@ -59,6 +59,7 @@ def load_products():
             })
         return products, None
     except Exception as exc:
+        print("XML error:", repr(exc))
         return [], 'Не вдалося завантажити XML-фід. Перевірте посилання та доступність фіда.'
 
 
