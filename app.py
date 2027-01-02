@@ -39,13 +39,15 @@ def load_products():
             headers={'User-Agent': 'DenisDropshipping/1.0'}
         )
         products = []
+categories = {}
 
-        with urllib.request.urlopen(req, timeout=90) as response:
-            for _, offer in ET.iterparse(response, events=('end',)):
-                tag = offer.tag.split('}')[-1]
-                if tag == 'category':
-    categories[offer.get('id', '')] = (offer.text or '').strip()
-    continue
+with urllib.request.urlopen(req, timeout=90) as response:
+    for _, offer in ET.iterparse(response, events=('end',)):
+        tag = offer.tag.split('}')[-1]
+
+        if tag == 'category':
+            categories[offer.get('id', '')] = (offer.text or '').strip()
+            continue
                 if tag != 'offer':
                     continue
 
