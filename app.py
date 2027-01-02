@@ -48,8 +48,43 @@ with urllib.request.urlopen(req, timeout=90) as response:
         if tag == 'category':
             categories[offer.get('id', '')] = (offer.text or '').strip()
             continue
+            products = []
+categories = {}
+
+with urllib.request.urlopen(req, timeout=90) as response:
+    for _, offer in ET.iterparse(response, events=('end',)):
+        tag = offer.tag.split('}')[-1]
+
+        if tag == 'category':
+            categories[offer.get('id', '')] = (offer.text or '').strip()
+            continue
                 if tag != 'offer':
                     continue
+
+                def get_text(names):
+                    for child in offer:
+                        if child.tag.split('}')[-1] in names and child.text:
+                            return child.text.strip()
+                    return ''
+              products = []
+categories = {}
+
+with urllib.request.urlopen(req, timeout=90) as response:
+    for _, offer in ET.iterparse(response, events=('end',)):
+        tag = offer.tag.split('}')[-1]
+
+        if tag == 'category':
+            categories[offer.get('id', '')] = (offer.text or '').strip()
+            continue
+                if tag != 'offer':
+                    continue
+
+                def get_text(names):
+                    for child in offer:
+                        if child.tag.split('}')[-1] in names and child.text:
+                            return child.text.strip()
+                    return ''
+
 
                 def get_text(names):
                     for child in offer:
